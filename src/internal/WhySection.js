@@ -1,0 +1,279 @@
+import React, { useState } from "react";
+import styled from "styled-components";
+
+const WhyContainer = styled.section`
+  padding: 60px 5%;
+  background: #fff6e5;
+
+  @media (max-width: 768px) {
+    padding: 40px 5%;
+  }
+`;
+
+const Title = styled.h2`
+  font-size: 32px;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 32px 0;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    font-size: 26px;
+    margin-bottom: 24px;
+  }
+`;
+
+const VideoContainer = styled.div`
+  max-width: 900px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  position: relative;
+  background: #000;
+`;
+
+const VideoWrapper = styled.div`
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* 16:9 aspect ratio */
+  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 50%, #f59e0b 100%);
+  cursor: pointer;
+`;
+
+const VideoContent = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image:
+    radial-gradient(
+      circle at 20% 30%,
+      rgba(139, 92, 246, 0.3) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 70%,
+      rgba(236, 72, 153, 0.3) 0%,
+      transparent 50%
+    );
+`;
+
+const PlayButtonContainer = styled.div`
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+`;
+
+const PlayButton = styled.div`
+  width: 80px;
+  height: 80px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+
+  &:hover {
+    transform: scale(1.1);
+    background: white;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+  }
+
+  &::after {
+    content: "";
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 15px 0 15px 26px;
+    border-color: transparent transparent transparent #dc2626;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 768px) {
+    width: 64px;
+    height: 64px;
+
+    &::after {
+      border-width: 12px 0 12px 20px;
+    }
+  }
+`;
+
+const VideoTime = styled.div`
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 6px 20px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+
+  @media (max-width: 768px) {
+    font-size: 14px;
+    padding: 5px 16px;
+  }
+`;
+
+const VideoTitle = styled.div`
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 6px 16px;
+  border-radius: 16px;
+  backdrop-filter: blur(8px);
+  max-width: 80%;
+
+  @media (max-width: 768px) {
+    font-size: 12px;
+    padding: 5px 12px;
+    top: 16px;
+    left: 16px;
+  }
+`;
+
+const FullscreenButton = styled.button`
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  &::before {
+    content: "⛶";
+    font-size: 18px;
+  }
+`;
+
+const ControlBar = styled.div`
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: ${(props) => (props.show ? 1 : 0)};
+  transition: opacity 0.3s ease;
+
+  @media (max-width: 768px) {
+    padding: 12px;
+  }
+`;
+
+const ProgressBar = styled.div`
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+  position: relative;
+  cursor: pointer;
+`;
+
+const Progress = styled.div`
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: ${(props) => props.progress}%;
+  background: #dc2626;
+  border-radius: 2px;
+  transition: width 0.1s linear;
+`;
+
+const TimeDisplay = styled.div`
+  color: white;
+  font-size: 13px;
+  font-weight: 500;
+  min-width: 90px;
+
+  @media (max-width: 768px) {
+    font-size: 11px;
+    min-width: 70px;
+  }
+`;
+
+function WhySection() {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showControls, setShowControls] = useState(false);
+  const [progress, setProgress] = useState(33); // 5:07 out of 15:28
+
+  const handlePlayClick = () => {
+    setIsPlaying(!isPlaying);
+    console.log("Video play/pause clicked");
+  };
+
+  const handleVideoHover = () => {
+    setShowControls(true);
+  };
+
+  const handleVideoLeave = () => {
+    if (!isPlaying) {
+      setShowControls(false);
+    }
+  };
+
+  return (
+    <WhyContainer>
+      <Title>Why Cupzo ?</Title>
+
+      <VideoContainer
+        onMouseEnter={handleVideoHover}
+        onMouseLeave={handleVideoLeave}
+      >
+        <VideoWrapper onClick={handlePlayClick}>
+          <VideoTitle>Sed malesuada felis vitae blandit molestie</VideoTitle>
+
+          <VideoContent>
+            {!isPlaying && (
+              <PlayButtonContainer>
+                <PlayButton />
+                <VideoTime>5:07 / 15:28</VideoTime>
+              </PlayButtonContainer>
+            )}
+          </VideoContent>
+
+          <FullscreenButton onClick={(e) => e.stopPropagation()} />
+
+          <ControlBar show={showControls || isPlaying}>
+            <ProgressBar>
+              <Progress progress={progress} />
+            </ProgressBar>
+            <TimeDisplay>5:07 / 15:28</TimeDisplay>
+          </ControlBar>
+        </VideoWrapper>
+      </VideoContainer>
+    </WhyContainer>
+  );
+}
+
+export default WhySection;
